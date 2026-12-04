@@ -1,0 +1,9 @@
+{
+  "name": "sentinel-network-security-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sentinel network security dashboard frontend",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
