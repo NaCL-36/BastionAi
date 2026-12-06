@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sentinel | Machine-Learning Intrusion Detection</title>
+<meta name="description" content="Sentinel explores how machine learning can identify unusual network traffic using the NSL-KDD dataset. The detection demo is a simulation.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="account" id="account">
+ <a class="login-link" id="loginLink" href="#login">Log in</a>
+ <button class="profile-button" id="profileButton" type="button" aria-label="Open account menu" aria-expanded="false" aria-controls="accountMenu" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+ </button>
+ <nav class="account-menu" id="accountMenu" aria-label="Account menu" aria-hidden="true" inert>
+  <a href="#admin" id="adminMenuLink" hidden>Admin activity</a><a href="#settings">Settings</a><a href="#privacy">Privacy</a><a href="#help">Help &amp; support</a><button id="logoutButton" type="button">Log out</button>
+ </nav>
+</div>
+<div class="island" id="island"><div class="bar">
+ <a class="brand" href="#home"><svg viewBox="0 0 32 32" fill="none"><path d="M16 2l11 4v9c0 7-4.600 12-11 15C9.600 27 5 22 5 15V6z" stroke="var(--br2)" stroke-width="2.200"/><circle cx="16" cy="14" r="3.200" fill="var(--br2)"/><path d="M16 17v6" stroke="var(--br2)" stroke-width="2.200" stroke-linecap="round"/></svg>Sentinel</a>
+ <span class="cur" id="cur">Overview</span>
+ <button id="tg" aria-expanded="false" aria-controls="menu" aria-label="Open navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
+ <div class="menu" id="menu"><div><nav id="nav"><a href="#home" data-l="Overview" style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg><span>Overview</span></a><a href="#problems" data-l="Problems" style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 17H3z"/><path d="M12 10v4"/></svg><span>Problems</span></a><a href="#dataset" data-l="Dataset" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 2 4 3 8 3s8-1 8-3V6"/></svg><span>Dataset</span></a><a href="#live" data-l="Live demo" style="--i:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Live demo</span></a><a href="#model" data-l="Model" style="--i:4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg><span>Model</span></a><a href="#pipeline" data-l="How it works" style="--i:4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h10"/></svg><span>How it works</span></a><a href="#about" data-l="About" style="--i:5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>About</span></a></nav></div></div></div>
+<main id="main">
+<!-- HOME -->
+<section class="view" id="home" tabindex="-1"><div class="wrap">
+ <div class="hero">
+  <div>
+   <h1><span>Teaching the model to recognize</span> <em>normal</em> <span>network traffic.</span></h1>
+   <p class="lead">Sentinel is an educational graduation project on intrusion detection with machine learning. The idea: learn normal network behavior, then flag records that deviate from it. The demo on this site is a simulation.</p>
+   <div class="cta"><a class="btn p" href="#live">Try the simulation</a><a class="btn" href="#problems">What it solves</a></div>
+  </div>
+  <div class="stage">
+   <canvas id="gate" aria-label="Illustrative animation: packets approach a checkpoint; some are marked as suspicious"></canvas>
+   <div class="net3d" id="net3d" role="region" aria-label="Interactive 3D network traffic visualization">
+    <canvas id="net3dCanvas" tabindex="0" aria-label="3D network illustration. Drag to rotate, scroll to zoom, or use the arrow keys."></canvas>
+    <span class="net3d-help" id="net3dHelp" aria-hidden="true"></span>
+    <span class="net3d-tip" id="net3dTip" role="status" aria-live="polite" hidden></span>
+   </div>
+   <span class="chip" style="right:14px">Internet</span><span class="chip" style="left:14px">Server</span><span class="chip" style="top:auto;bottom:12px;left:50%;translate:-50% 0">Illustration only</span></div>
+ </div>
+ <div class="stats">
+  <div class="stat"><b data-c="125973">0</b><span>records in NSL-KDD KDDTrain+</span></div>
+  <div class="stat"><b data-c="41">0</b><span>features per connection record</span></div>
+  <div class="stat"><b data-c="5">0</b><span>classes: Normal plus 4 attack types</span></div>
+  <div class="stat"><b data-c="22544">0</b><span>records in KDDTest+</span></div>
+ </div>
+</div></section>
+
+<!-- PROBLEMS -->
+<section class="view" id="problems" tabindex="-1"><div class="wrap">
+ <h2 class="h2">Three problems every network faces</h2>
+ <p class="sub">Common security challenges that motivate this project.</p>
+ <div class="cards">
+  <article class="card">
+   <svg aria-hidden="true" focusable="false" viewBox="0 0 200 150"><circle cx="100" cy="75" r="62" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="100" cy="75" r="38" fill="none" stroke="var(--line)" stroke-width="2"/><path class="sw" d="M100 75L100 13A62 62 0 0 1 150 38Z" fill="var(--br2)" opacity=".35"/><circle class="pulse" cx="140" cy="48" r="6" fill="var(--atk)"/><circle cx="70" cy="95" r="5" fill="var(--ok)"/><circle cx="112" cy="105" r="5" fill="var(--ok)"/></svg>
+   <h3>Zero-day attacks slip past firewalls</h3>
+   <p>Signature-based tools only block what they already know. Attackers change tactics daily, so new attacks walk right in.</p>
+   <p class="fx">Project idea: learn normal behavior and flag records that deviate from it.</p>
+  </article>
+  <article class="card">
+   <svg aria-hidden="true" focusable="false" viewBox="0 0 200 150"><rect x="136" y="46" width="44" height="58" rx="8" fill="var(--soft)" stroke="var(--br)" stroke-width="3"/><path d="M146 62h24M146 74h24M146 86h24" stroke="var(--br)" stroke-width="3" stroke-linecap="round"/><g fill="var(--atk)"><circle class="mv" cx="30" cy="40" r="5"/><circle class="mv" style="animation-delay:.5s" cx="30" cy="75" r="5"/><circle class="mv" style="animation-delay:1s" cx="30" cy="110" r="5"/><circle class="mv" style="animation-delay:1.5s" cx="60" cy="58" r="5"/><circle class="mv" style="animation-delay:.8s" cx="60" cy="95" r="5"/></g><path d="M112 30v90" stroke="var(--br2)" stroke-width="4" stroke-linecap="round"/></svg>
+   <h3>DDoS attacks take servers offline</h3>
+   <p>Thousands of fake requests per second knock a bank, a school platform or a shop offline and damage its reputation in minutes.</p>
+   <p class="fx">Project idea: classify traffic so bot-like flows can be told apart from normal ones. Blocking would be left to firewalls and other tools.</p>
+  </article>
+  <article class="card">
+   <svg aria-hidden="true" focusable="false" viewBox="0 0 200 150"><g fill="var(--line)"><circle class="mv" cx="20" cy="30" r="4"/><circle class="mv" style="animation-delay:.4s" cx="20" cy="55" r="4"/><circle class="mv" style="animation-delay:.9s" cx="20" cy="80" r="4"/><circle class="mv" style="animation-delay:1.3s" cx="20" cy="105" r="4"/><circle class="mv" style="animation-delay:1.8s" cx="20" cy="125" r="4"/></g><path d="M70 20h60l-20 50v50l-20-10V70z" fill="var(--soft)" stroke="var(--br)" stroke-width="3" stroke-linejoin="round"/><circle class="pulse" cx="165" cy="75" r="9" fill="var(--atk)"/></svg>
+   <h3>Alert fatigue hides the real breach</h3>
+   <p>Millions of events per minute and thousands of false alarms. Analysts get overwhelmed and miss the attack that matters.</p>
+   <p class="fx">Project idea: classify and rank events so analysts can review the most suspicious first.</p>
+  </article>
+ </div>
+</div></section>
+
+<!-- DATASET -->
+<section class="view" id="dataset" tabindex="-1"><div class="wrap">
+ <h2 class="h2">Built on NSL-KDD, a real research benchmark</h2>
+ <p class="sub">NSL-KDD is a public benchmark derived from KDD'99 with duplicate records removed, used to train and compare intrusion detection models. The numbers below describe the published KDDTrain+ training set. They are dataset statistics, not results from this site.</p>
+ <div class="split">
+  <div class="panel"><svg class="donut" viewBox="0 0 120 120" id="donut" role="img" aria-label="Class distribution of the NSL-KDD KDDTrain+ set: Normal 67,343; DoS 45,927; Probe 11,656; R2L 995; U2R 52"><g transform="rotate(-90 60 60)" id="rings"></g><text x="60" y="58" text-anchor="middle" font-family="Fraunces" font-weight="700" font-size="15" fill="var(--ink)">125,973</text><text x="60" y="72" text-anchor="middle" font-size="7" fill="var(--mute)">records</text></svg></div>
+  <div class="panel"><ul class="leg" id="leg"></ul></div>
+ </div>
+ <div class="feat">
+  <div><b>9</b>Basic features: duration, protocol, service, bytes</div>
+  <div><b>13</b>Content features: failed logins, root access</div>
+  <div><b>9</b>Time-based traffic features: counts in a 2-second window</div>
+  <div><b>10</b>Host-based features: counts over the last 100 connections</div>
+ </div>
+ <div class="src"><p>Sources</p><ul>
+ <li><a href="https://www.unb.ca/cic/datasets/nsl.html" target="_blank" rel="noopener">NSL-KDD dataset page, Canadian Institute for Cybersecurity, University of New Brunswick</a>. The page may state that downloads are temporarily unavailable.</li>
+ <li><a href="https://www.ee.torontomu.ca/~bagheri/papers/cisda.pdf" target="_blank" rel="noopener">Tavallaee, Bagheri, Lu and Ghorbani (2009), "A detailed analysis of the KDD CUP 99 data set"</a> (author-hosted PDF).</li>
+ </ul>
+ <p>Class counts are the published KDDTrain+ figures (125,973 records) and describe the training set only. They are separate from the random event mix in the simulation.</p></div>
+ </div></section>
+
+<!-- LIVE -->
+<section class="view" id="live" tabindex="-1" aria-labelledby="live-h"><div class="wrap">
+ <h2 class="h2" id="live-h">Simulated detection demo</h2>
+ <p class="sub">An educational simulation. Records are generated randomly in your browser. No network traffic is captured and no trained model is running.</p>
+ <p class="note" role="note"><strong>Please note.</strong> Everything here is randomly generated for illustration. It is not real network traffic, and this site does not block anything. The "Why" column shows explanatory rules written for this simulation, not output from a model. The event mix is arbitrary and differs from the KDDTrain+ proportions.</p>
+ <div class="ctl"><button class="btn" id="step" type="button">Generate one event</button><span id="state" class="mute"></span></div>
+ <div class="live">
+  <div class="panel tw" role="region" aria-label="Simulated events table. Scrolls sideways on small screens." tabindex="0"><table><caption class="sr">Simulated connection records with a simulated class and the illustrative rule behind it. Newest first.</caption><thead><tr><th scope="col">Protocol</th><th scope="col">Service</th><th scope="col">Flag</th><th scope="col">Src bytes</th><th scope="col">Simulated class</th><th scope="col">Why (illustrative rule)</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="panel gauge"><span class="mute">Non-normal share of the last 30 simulated events</span><b id="lvl">0%</b>
+   <div class="bars" id="bars" role="group" aria-label="Simulated class distribution over the last 30 events"></div></div>
+ </div>
+ <div id="sr" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+</div></section>
+
+<!-- PIPELINE -->
+<section class="view" id="pipeline" tabindex="-1"><div class="wrap">
+ <h2 class="h2">Proposed pipeline (concept)</h2>
+ <p class="sub">A concept for how a detector could work. This site only visualizes the idea; capture, feature extraction and classification are not implemented here.</p>
+ <div class="pipe" id="pipe">
+  <div class="step"><svg viewBox="0 0 44 44" fill="none" stroke="var(--br)" stroke-width="2.500" stroke-linecap="round"><path d="M6 14h32M6 22h32M6 30h20"/></svg><h3>Capture</h3><p>Planned: read connection records from a network or from a dataset.</p></div>
+  <div class="step"><svg viewBox="0 0 44 44" fill="none" stroke="var(--br)" stroke-width="2.500" stroke-linecap="round"><rect x="8" y="8" width="12" height="12"/><rect x="24" y="8" width="12" height="12"/><rect x="8" y="24" width="12" height="12"/><rect x="24" y="24" width="12" height="12"/></svg><h3>Extract features</h3><p>Planned: compute features such as duration, bytes, flags and counts.</p></div>
+  <div class="step"><svg viewBox="0 0 44 44" fill="none" stroke="var(--br)" stroke-width="2.500" stroke-linecap="round"><circle cx="10" cy="12" r="4"/><circle cx="10" cy="32" r="4"/><circle cx="22" cy="22" r="4"/><circle cx="34" cy="22" r="4"/><path d="M14 12l4 8M14 32l4-8M26 22h4"/></svg><h3>ML model</h3><p>Planned: compare records with the learned normal pattern.</p></div>
+  <div class="step"><svg viewBox="0 0 44 44" fill="none" stroke="var(--br)" stroke-width="2.500" stroke-linecap="round"><path d="M8 10h28l-10 14v10l-8-4V24z"/></svg><h3>Classify</h3><p>Planned: label each record as Normal, DoS, Probe, R2L or U2R.</p></div>
+  <div class="step"><svg viewBox="0 0 44 44" fill="none" stroke="var(--br)" stroke-width="2.500" stroke-linecap="round"><path d="M22 8a10 10 0 0 1 10 10c0 8 4 10 4 10H8s4-2 4-10A10 10 0 0 1 22 8zM18 34a4 4 0 0 0 8 0"/></svg><h3>Report</h3><p>Planned: show the result with a reason. Blocking would be done by other tools.</p></div>
+ </div>
+  <div class="flow"><i></i></div>
+  <div class="cmp"><table><caption class="sr">General comparison of approaches. No results from this project are claimed.</caption><thead><tr><th scope="col"></th><th scope="col">Signature-based</th><th scope="col">ML approach (concept)</th></tr></thead><tbody>
+   <tr><th scope="row">Knowledge</th><td>Known attack fingerprints</td><td>Learned normal behavior</td></tr>
+   <tr><th scope="row">New attacks</th><td>May be missed</td><td>May be caught if behavior differs from normal (not measured here)</td></tr>
+   <tr><th scope="row">Alert volume</th><td>Can be high</td><td>Depends on the model and tuning (not measured here)</td></tr></tbody></table></div>
+ </div></section>
+
+ <section class="view" id="about" tabindex="-1" aria-labelledby="about-h"><div class="wrap">
+  <h2 class="h2" id="about-h">About this project</h2>
+  <p class="sub">Sentinel explores how machine learning can help identify unusual network traffic. Using the NSL-KDD dataset as a reference, it illustrates how connection records can be classified as normal or associated with attack types. The demo presents this idea through a browser-based simulation.</p>
+  <div class="panel" style="margin-top:20px"><h3>Run it locally</h3>
+   <p>Open <code>index.html</code> in a browser. If you prefer a local server, run <code>python -m http.server</code> in the project folder and visit <code>http://localhost:8000</code>. Fonts load from Google Fonts when online and fall back to system fonts otherwise.</p>
+   <p class="mute">Repository and contact details have not been published yet.</p>
+   <!-- Add the repository URL and contact details here once they are available. -->
+  </div>
+ </div></section>
+
+ <section class="view" id="model" tabindex="-1" aria-labelledby="model-h"><div class="wrap">
+  <h2 class="h2" id="model-h">Model analysis</h2>
+  <p class="sub">Send one record to a machine-learning model that runs behind an API. Entering a record by hand is not network capture, and this site does not block anything. The simulation page is separate and never calls the model.</p>
+  <div id="mstatus" class="note" role="status" aria-live="polite"></div>
+  <div class="panel"><div id="mfields" class="mgrid" aria-label="Model input fields"></div>
+   <div class="ctl" style="margin-top:20px"><button class="btn p" id="msend" type="button">Analyze record</button></div></div>
+  <div class="panel" id="mresult" hidden style="margin-top:20px"><h3>Result from the model service</h3><p id="mclass" class="mclass"></p><p id="mconf" class="mute"></p></div>
+ </div></section>
+
+ <section class="view" id="login" tabindex="-1" aria-labelledby="login-h"><div class="wrap auth-wrap">
+  <h2 class="h2" id="login-h">Welcome back</h2>
+  <p class="sub">Log in to open your Sentinel account menu.</p>
+  <div class="panel auth-form" id="loginForm">
+   <p class="note" role="note">Demo account only. There is no authentication service connected. Continue to preview the account menu; no credentials are requested or stored.</p>
+   <button class="btn p" id="demoLogin" type="button">Continue to demo account</button>
+   <p id="loginStatus" class="mute" role="status" aria-live="polite"></p>
+  </div>
+ </div></section>
+
+ <section class="view" id="settings" tabindex="-1" aria-labelledby="settings-h"><div class="wrap settings-wrap">
+  <h2 class="h2" id="settings-h">Settings</h2><p class="sub">Personalize Sentinel on this device. Your preferences stay in this browser.</p>
+  <div class="settings-grid">
+   <section class="panel setting-panel" aria-labelledby="appearance-h"><h3 id="appearance-h">Appearance</h3>
+    <label for="languageSelect">Language</label><select id="languageSelect"><option value="en">English</option><option value="ar">العربية</option></select>
+    <label for="themeSelect">Color theme</label><select id="themeSelect"><option value="system">Use system setting</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <label for="fontScale">Text size</label><select id="fontScale"><option value="normal">Default</option><option value="large">Large</option><option value="largest">Largest</option></select>
+    <label class="setting-check"><input id="highContrast" type="checkbox"> Increase contrast</label>
+   </section>
+   <section class="panel setting-panel" aria-labelledby="access-h"><h3 id="access-h">Accessibility &amp; motion</h3>
+    <label class="setting-check"><input id="motionToggle" type="checkbox"> Enable decorative motion</label>
+    <p class="mute">Reduced motion follows your system preference by default. You can override it here.</p>
+    <p class="mute" id="motionPref"></p>
+    <button class="btn" id="systemMotion" type="button">Use system motion preference</button>
+   </section>
+   <section class="panel setting-panel" aria-labelledby="demo-settings-h"><h3 id="demo-settings-h">Simulation</h3>
+    <label class="setting-check"><input id="autoDemo" type="checkbox"> Generate events automatically</label>
+    <label for="demoSpeed">Update interval</label><select id="demoSpeed"><option value="700">Fast · 0.7 sec</option><option value="1400">Normal · 1.4 sec</option><option value="3000">Slow · 3 sec</option></select>
+    <label for="rowCount">Visible table rows</label><select id="rowCount"><option value="5">5 rows</option><option value="7">7 rows</option><option value="10">10 rows</option></select>
+    <p class="mute">Simulation events are randomly generated and are not model predictions.</p>
+   </section>
+   <section class="panel setting-panel" aria-labelledby="privacy-settings-h"><h3 id="privacy-settings-h">Privacy on this device</h3>
+    <p class="mute">Appearance and simulation preferences are saved in this browser. The demo account is stored only for this tab session; no credentials are requested or saved.</p>
+    <button class="btn" id="clearDemoSession" type="button">Sign out of demo account</button>
+   </section>
+  </div>
+  <details class="advanced panel" id="advancedSettings"><summary>Advanced settings &amp; tools</summary>
+   <div class="advanced-body">
+    <div class="advanced-status"><span>Model API</span><b id="apiState">Checking configuration…</b><small>The endpoint is configured in config.js. This page does not expose or store API secrets.</small></div>
+    <label for="apiTimeout">Request timeout</label><select id="apiTimeout"><option value="8000">8 seconds</option><option value="15000">15 seconds</option><option value="30000">30 seconds</option><option value="60000">60 seconds</option></select>
+    <div class="advanced-actions"><button class="btn" id="exportDemo" type="button">Export visible events (CSV)</button><button class="btn" id="resetDemo" type="button">Reset simulation</button><button class="btn" id="copyDiagnostics" type="button">Copy diagnostics</button><button class="btn danger" id="resetSettings" type="button">Reset all settings</button></div>
+    <p id="settingsStatus" class="mute" role="status" aria-live="polite"></p>
+   </div>
+  </details>
+ </div></section>
+
+ <section class="view" id="privacy" tabindex="-1" aria-labelledby="privacy-h"><div class="wrap">
+  <h2 class="h2" id="privacy-h">Privacy</h2><p class="sub">This static demo does not create an account or send login credentials to a server. The demo login only changes the account menu in this browser session.</p>
+ </div></section>
+
+ <section class="view" id="help" tabindex="-1" aria-labelledby="help-h"><div class="wrap">
+  <h2 class="h2" id="help-h">Help &amp; support</h2><p class="sub">Sentinel demonstrates an intrusion-detection concept. Account features are currently a local interface demo.</p>
+ </div></section>
+
+ <section class="view" id="admin" tabindex="-1" aria-labelledby="admin-h"><div class="wrap admin-wrap">
+  <h2 class="h2" id="admin-h">Admin activity</h2>
+  <p class="sub">Review activity recorded by this browser for this Sentinel site.</p>
+  <p class="note" role="note"><strong>Local demo log.</strong> This log keeps the latest 500 events in this browser and can be edited or cleared by anyone using it. The demo login gate is not real admin authentication; this is not a secure audit system and it does not include activity from other browsers or devices. Login events are recorded without email addresses or passwords.</p>
+  <div class="admin-stats" aria-label="Activity totals"><div class="panel"><span>Total events</span><b id="auditTotal">0</b></div><div class="panel"><span>Login events</span><b id="auditLogins">0</b></div><div class="panel"><span>Model requests</span><b id="auditModels">0</b></div></div>
+  <div class="admin-tools"><label for="auditFilter">Filter events</label><select id="auditFilter"><option value="all">All activity</option><option value="account">Account</option><option value="settings">Settings</option><option value="simulation">Simulation</option><option value="model">Model</option><option value="system">System</option></select><label for="auditSearch">Search log</label><input id="auditSearch" type="search" placeholder="Search activity">
+   <button class="btn" id="exportAudit" type="button">Export activity (CSV)</button><button class="btn danger" id="clearAudit" type="button">Clear activity log</button>
+  </div>
+  <div class="panel audit-table-wrap" role="region" aria-label="Activity log table" tabindex="0"><table class="audit-table"><caption class="sr">Local activity recorded in this browser, newest first</caption><thead><tr><th scope="col">Time</th><th scope="col">Category</th><th scope="col">Action</th><th scope="col">Details</th></tr></thead><tbody id="auditRows"></tbody></table><p id="auditEmpty" class="mute" hidden>No activity matches this filter.</p></div>
+  <div class="audit-paging"><label for="auditPageSize">Rows per page</label><select id="auditPageSize"><option value="25">25</option><option value="50">50</option><option value="100">100</option></select><span id="auditPageLabel" class="mute"></span><button class="btn" id="auditPrev" type="button">Previous</button><button class="btn" id="auditNext" type="button">Next</button></div>
+  <p id="auditStatus" class="mute" role="status" aria-live="polite"></p>
+ </div></section>
+</main>
+
+<script src="config.js"></script>
+<script src="script.js"></script>
+<script src="network3d.js"></script>
+</body>
+</html>
